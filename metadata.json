@@ -1,0 +1,5 @@
+{
+  "name": "UniTrack: Professor-Student Lesson Tracker",
+  "description": "A collaborative platform for university professors to log daily lesson topics and for students to track their progress and stay updated with the topic of the day.",
+  "requestFramePermissions": []
+}

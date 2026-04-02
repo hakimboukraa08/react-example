@@ -1,0 +1,41 @@
+{
+  "entities": {
+    "Professor": {
+      "title": "Professor",
+      "description": "A professor who tracks lessons.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The unique ID of the professor." },
+        "department": { "type": "string", "description": "The university department name." },
+        "subject": { "type": "string", "description": "The subject name." },
+        "name": { "type": "string", "description": "The professor's name." },
+        "email": { "type": "string", "description": "The professor's email address." }
+      },
+      "required": ["uid", "department", "subject", "name", "email"]
+    },
+    "Lesson": {
+      "title": "Lesson",
+      "description": "A daily lesson topic.",
+      "type": "object",
+      "properties": {
+        "professorId": { "type": "string", "description": "The ID of the professor who created the lesson." },
+        "date": { "type": "string", "description": "The date of the lesson (YYYY-MM-DD)." },
+        "topic": { "type": "string", "description": "The topic of the lesson." },
+        "department": { "type": "string", "description": "The department name (for student search)." },
+        "subject": { "type": "string", "description": "The subject name (for student search)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "The timestamp when the lesson was created." }
+      },
+      "required": ["professorId", "date", "topic", "department", "subject", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/professors/{professorId}": {
+      "schema": { "$ref": "Professor" },
+      "description": "Stores professor profile information."
+    },
+    "/lessons/{lessonId}": {
+      "schema": { "$ref": "Lesson" },
+      "description": "Stores individual lesson topics."
+    }
+  }
+}

@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: professors
+    // Document ID: {professorId} (matches auth.uid)
+    // Fields:
+    //   - uid: string (required) - matches document ID
+    //   - department: string (required) - university department name
+    //   - subject: string (required) - subject name
+    //   - name: string (required) - professor's name
+    //
+    // Collection: lessons
+    // Document ID: {lessonId} (auto-generated)
+    // Fields:
+    //   - professorId: string (required) - matches auth.uid of creator
+    //   - date: string (required) - YYYY-MM-DD
+    //   - topic: string (required) - lesson topic
+    //   - department: string (required) - for student search
+    //   - subject: string (required) - for student search
+    //   - createdAt: timestamp (required) - when created
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidProfessor(data) {
+      return data.keys().hasAll(['uid', 'department', 'subject', 'name', 'email']) &&
+             data.uid is string && data.uid.size() > 0 &&
+             data.department is string && data.department.size() > 0 &&
+             data.subject is string && data.subject.size() > 0 &&
+             data.name is string && data.name.size() > 0 &&
+             data.email is string && data.email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidLesson(data) {
+      return data.keys().hasAll(['professorId', 'date', 'topic', 'department', 'subject', 'createdAt']) &&
+             data.professorId is string && data.professorId.size() > 0 &&
+             data.date is string && data.date.matches("^\\d{4}-\\d{2}-\\d{2}$") &&
+             data.topic is string && data.topic.size() > 0 &&
+             data.department is string && data.department.size() > 0 &&
+             data.subject is string && data.subject.size() > 0 &&
+             data.createdAt is timestamp;
+    }
+
+    // Rules
+    match /professors/{professorId} {
+      allow read: if true; // Students need to find professors
+      allow create, update: if isOwner(professorId) && isValidProfessor(request.resource.data);
+      allow delete: if isOwner(professorId);
+    }
+
+    match /lessons/{lessonId} {
+      allow read: if true; // Students read lessons
+      allow create: if isAuthenticated() && 
+                      request.auth.uid == request.resource.data.professorId && 
+                      isValidLesson(request.resource.data);
+      allow update: if isAuthenticated() && 
+                      request.auth.uid == resource.data.professorId && 
+                      request.auth.uid == request.resource.data.professorId &&
+                      isValidLesson(request.resource.data) &&
+                      request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isAuthenticated() && request.auth.uid == resource.data.professorId;
+    }
+  }
+}
